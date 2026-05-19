@@ -1,0 +1,23 @@
+flowchart LR
+  User["Admin / Participant"] --> Router["React Router protected routes"]
+  Router --> Auth["Mock auth provider with token TTL"]
+  Router --> Admin["Admin workspace"]
+  Router --> Participant["Participant workspace"]
+
+  Admin --> Upload["CSV upload preview"]
+  Upload --> Worker["Papa Parse Web Worker"]
+  Worker --> Sanitize["Plain-text sanitizer"]
+  Sanitize --> Questions["Question pool in localStorage"]
+
+  Admin --> Builder["Test builder"]
+  Builder --> Tests["Tests in localStorage"]
+  Builder --> Users["Seed participants"]
+
+  Participant --> Listing["Assigned test listing"]
+  Listing --> Tests
+  Participant --> Taking["Timed test screen"]
+  Taking --> Questions
+  Taking --> Submissions["Submissions in localStorage"]
+  Participant --> Results["Result and share page"]
+  Results --> Submissions
+  Results --> Questions
