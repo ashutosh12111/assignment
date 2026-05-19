@@ -1,3 +1,5 @@
+'use client'
+
 import AddTaskIcon from '@mui/icons-material/AddTask'
 import FileUploadIcon from '@mui/icons-material/FileUpload'
 import {
@@ -15,10 +17,9 @@ import {
   TableRow,
   Typography,
 } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
+import Link from 'next/link'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { formatDateTime } from '../../shared/format'
-import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta'
 import {
   formatParticipantNames,
   getDashboardMetrics,
@@ -31,11 +32,6 @@ export default function AdminDashboard() {
   const tests = getTests()
   const submissions = getSubmissions()
 
-  useDocumentMeta({
-    title: 'Admin Dashboard | Assessly',
-    description: 'Admin dashboard for tests, submissions, and pass ratios.',
-  })
-
   return (
     <>
       <PageHeader
@@ -44,16 +40,16 @@ export default function AdminDashboard() {
         action={
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
             <Button
-              component={RouterLink}
-              to="/admin/questions"
+              component={Link}
+              href="/admin/questions"
               variant="outlined"
               startIcon={<FileUploadIcon />}
             >
               Upload CSV
             </Button>
             <Button
-              component={RouterLink}
-              to="/admin/tests/new"
+              component={Link}
+              href="/admin/tests/new"
               variant="contained"
               startIcon={<AddTaskIcon />}
             >

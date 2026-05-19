@@ -1,3 +1,5 @@
+'use client'
+
 import AddTaskIcon from '@mui/icons-material/AddTask'
 import {
   Alert,
@@ -21,16 +23,15 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { toDateTimeLocalValue } from '../../shared/format'
-import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta'
 import { createTest, getParticipants, getQuestions } from '../../shared/storage'
 
 export default function TestBuilderPage() {
-  const navigate = useNavigate()
+  const router = useRouter()
   const questions = useMemo(() => getQuestions(), [])
   const participants = useMemo(() => getParticipants(), [])
   const [title, setTitle] = useState('Frontend Assessment')
@@ -46,11 +47,6 @@ export default function TestBuilderPage() {
     participants.slice(0, 1).map((participant) => participant.id),
   )
   const [error, setError] = useState('')
-
-  useDocumentMeta({
-    title: 'Create Test | Assessly',
-    description: 'Admin test builder for selecting questions and participants.',
-  })
 
   const categories = Array.from(
     new Set(questions.map((question) => question.category)),
@@ -114,7 +110,7 @@ export default function TestBuilderPage() {
       passPercentage,
       expiresAt,
     })
-    navigate('/admin')
+    router.push('/admin')
   }
 
   return (

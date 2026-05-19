@@ -1,3 +1,5 @@
+'use client'
+
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import VisibilityIcon from '@mui/icons-material/Visibility'
@@ -11,11 +13,10 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { formatDateTime } from '../../shared/format'
-import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta'
 import {
   getAssignedTests,
   getSubmissionForTest,
@@ -27,11 +28,6 @@ import { useAuth } from '../auth/useAuth'
 export default function TestListPage() {
   const { session } = useAuth()
   const [loading, setLoading] = useState(true)
-
-  useDocumentMeta({
-    title: 'My Tests | Assessly',
-    description: 'Participant test listing with pending, attempted, and expired statuses.',
-  })
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setLoading(false), 450)
@@ -92,8 +88,8 @@ export default function TestListPage() {
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                       {status === 'Pending' ? (
                         <Button
-                          component={RouterLink}
-                          to={`/participant/tests/${test.id}/take`}
+                          component={Link}
+                          href={`/participant/tests/${test.id}/take`}
                           variant="contained"
                           startIcon={<PlayArrowIcon />}
                         >
@@ -102,8 +98,8 @@ export default function TestListPage() {
                       ) : null}
                       {status === 'Attempted' && submission ? (
                         <Button
-                          component={RouterLink}
-                          to={`/participant/results/${submission.id}`}
+                          component={Link}
+                          href={`/participant/results/${submission.id}`}
                           variant="outlined"
                           startIcon={<VisibilityIcon />}
                         >

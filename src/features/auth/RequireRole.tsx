@@ -1,7 +1,8 @@
+'use client'
+
 import { Alert, Button, Stack, Typography } from '@mui/material'
-import { useEffect } from 'react'
-import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, type ReactNode } from 'react'
 import type { Role } from '../../shared/types'
 import { useAuth } from './useAuth'
 
@@ -11,15 +12,40 @@ interface RequireRoleProps {
 }
 
 export function RequireRole({ role, children }: RequireRoleProps) {
-  const { session, logout, secondsUntilExpiry } = useAuth()
-  const location = useLocation()
+  const { session, isReady, logout, secondsUntilExpiry } = useAuth()
+  const pathname = usePathname()
+  const router = useRouter()
 
-  if (!session) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  useEffect(() => {
+    if (!isReady) {
+      return
+    }
+
+    if (!session) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`)
+      return
+    }
+
+    if (secondsUntilExpiry <= 0) {
+      logout('expired')
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`)
+    }
+  }, [isReady, logout, pathname, router, secondsUntilExpiry, session])
+
+  if (!isReady || !session) {
+    return (
+      <Alert severity="info" role="status">
+        Checking your session...
+      </Alert>
+    )
   }
 
   if (secondsUntilExpiry <= 0) {
-    return <ExpiredRedirect from={location.pathname} />
+    return (
+      <Alert severity="warning" role="alert">
+        Your session expired. Redirecting to login.
+      </Alert>
+    )
   }
 
   if (session.role !== role) {
@@ -37,14 +63,4 @@ export function RequireRole({ role, children }: RequireRoleProps) {
   }
 
   return children
-}
-
-function ExpiredRedirect({ from }: { from: string }) {
-  const { logout } = useAuth()
-
-  useEffect(() => {
-    logout('expired')
-  }, [logout])
-
-  return <Navigate to="/login" replace state={{ from }} />
 }

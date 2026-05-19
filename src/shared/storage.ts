@@ -14,6 +14,10 @@ const TESTS_KEY = 'oap.tests'
 const SUBMISSIONS_KEY = 'oap.submissions'
 
 function readJson<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') {
+    return fallback
+  }
+
   try {
     const raw = window.localStorage.getItem(key)
     return raw ? (JSON.parse(raw) as T) : fallback
@@ -23,11 +27,15 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function writeJson<T>(key: string, value: T) {
+  if (typeof window === 'undefined') {
+    return
+  }
+
   window.localStorage.setItem(key, JSON.stringify(value))
 }
 
 function createId(prefix: string) {
-  if ('randomUUID' in crypto) {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return `${prefix}-${crypto.randomUUID()}`
   }
 
@@ -35,6 +43,10 @@ function createId(prefix: string) {
 }
 
 export function bootstrapStore() {
+  if (typeof window === 'undefined') {
+    return
+  }
+
   if (!window.localStorage.getItem(QUESTIONS_KEY)) {
     writeJson(QUESTIONS_KEY, seedQuestions)
   }

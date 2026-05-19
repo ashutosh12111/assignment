@@ -1,3 +1,5 @@
+'use client'
+
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import DoneIcon from '@mui/icons-material/Done'
 import {
@@ -16,11 +18,10 @@ import {
   TableRow,
   Typography,
 } from '@mui/material'
+import { useParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
 import { PageHeader } from '../../shared/components/PageHeader'
 import { formatDuration } from '../../shared/format'
-import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta'
 import {
   getQuestionById,
   getSubmissionById,
@@ -31,29 +32,18 @@ import {
 
 export default function ResultPage() {
   const { submissionId } = useParams()
+  const resolvedSubmissionId = Array.isArray(submissionId)
+    ? submissionId[0]
+    : submissionId
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
   const submission = useMemo(
-    () => (submissionId ? getSubmissionById(submissionId) : undefined),
-    [submissionId],
+    () =>
+      resolvedSubmissionId ? getSubmissionById(resolvedSubmissionId) : undefined,
+    [resolvedSubmissionId],
   )
   const test = submission ? getTestById(submission.testId) : undefined
   const participantName = submission ? getUserName(submission.participantId) : ''
-  const resultTitle = test ? `${test.title} Result` : 'Assessment Result'
-  const resultDescription = submission
-    ? `${participantName} scored ${submission.score}/${submission.total} (${submission.percentage}%).`
-    : 'Assessment result summary.'
-
-  useDocumentMeta({
-    title: `${resultTitle} | Assessly`,
-    description: resultDescription,
-    og: {
-      title: resultTitle,
-      description: resultDescription,
-      type: 'article',
-      url: window.location.href,
-    },
-  })
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setLoading(false), 450)

@@ -1,3 +1,5 @@
+'use client'
+
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 import SaveIcon from '@mui/icons-material/Save'
@@ -20,7 +22,6 @@ import { useRef, useState } from 'react'
 import type { CsvParseResult } from '../../shared/csv'
 import { QUESTION_CSV_HEADERS } from '../../shared/csv'
 import { PageHeader } from '../../shared/components/PageHeader'
-import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta'
 import { getQuestions, upsertQuestions } from '../../shared/storage'
 import type { Question } from '../../shared/types'
 
@@ -31,11 +32,6 @@ export default function QuestionImportPage() {
   const [isParsing, setIsParsing] = useState(false)
   const [savedCount, setSavedCount] = useState<number | null>(null)
   const [poolCount, setPoolCount] = useState(() => getQuestions().length)
-
-  useDocumentMeta({
-    title: 'Upload Questions | Assessly',
-    description: 'Admin CSV upload with worker parsing and sanitized preview.',
-  })
 
   const parseFile = async (file: File) => {
     setSavedCount(null)

@@ -1,3 +1,5 @@
+'use client'
+
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import SendIcon from '@mui/icons-material/Send'
@@ -16,11 +18,11 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
 import { formatDuration } from '../../shared/format'
-import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta'
 import {
   getQuestionsForTest,
   getSubmissionForTest,
@@ -49,8 +51,12 @@ function getInitialSeconds(test: ReturnType<typeof getTestById>) {
 export default function TestTakingPage() {
   const { testId } = useParams()
   const { session } = useAuth()
-  const navigate = useNavigate()
-  const test = useMemo(() => (testId ? getTestById(testId) : undefined), [testId])
+  const router = useRouter()
+  const resolvedTestId = Array.isArray(testId) ? testId[0] : testId
+  const test = useMemo(
+    () => (resolvedTestId ? getTestById(resolvedTestId) : undefined),
+    [resolvedTestId],
+  )
   const questions = useMemo(
     () => (test ? getQuestionsForTest(test) : []),
     [test],
@@ -63,11 +69,6 @@ export default function TestTakingPage() {
   const [answers, setAnswers] = useState<Record<string, AnswerKey>>({})
   const [isSubmitted, setIsSubmitted] = useState(false)
   const submittedRef = useRef(false)
-
-  useDocumentMeta({
-    title: `${test?.title ?? 'Test'} | Assessly`,
-    description: 'Participant test-taking page with countdown and keyboard navigation.',
-  })
 
   const question = questions[currentIndex]
   const status =
@@ -86,8 +87,8 @@ export default function TestTakingPage() {
       answers,
       startedAt,
     })
-    navigate(`/participant/results/${submission.id}`, { replace: true })
-  }, [answers, navigate, session, startedAt, test])
+    router.replace(`/participant/results/${submission.id}`)
+  }, [answers, router, session, startedAt, test])
 
   useEffect(() => {
     if (!test || status !== 'Pending') {
@@ -122,8 +123,8 @@ export default function TestTakingPage() {
         <Alert severity="info">This test has already been attempted.</Alert>
         {submission ? (
           <Button
-            component={RouterLink}
-            to={`/participant/results/${submission.id}`}
+            component={Link}
+            href={`/participant/results/${submission.id}`}
             variant="contained"
           >
             Open result
@@ -137,7 +138,7 @@ export default function TestTakingPage() {
     return (
       <Stack spacing={2} role="alert">
         <Alert severity="warning">This test is no longer available.</Alert>
-        <Button component={RouterLink} to="/participant/tests" variant="contained">
+        <Button component={Link} href="/participant/tests" variant="contained">
           Back to tests
         </Button>
       </Stack>

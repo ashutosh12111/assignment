@@ -1,3 +1,5 @@
+'use client'
+
 import AddTaskIcon from '@mui/icons-material/AddTask'
 import DashboardIcon from '@mui/icons-material/Dashboard'
 import FactCheckIcon from '@mui/icons-material/FactCheck'
@@ -15,7 +17,9 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { NavLink, Outlet } from 'react-router-dom'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import type { ReactNode } from 'react'
 import { useAuth } from '../features/auth/useAuth'
 
 const adminLinks = [
@@ -28,8 +32,9 @@ const participantLinks = [
   { to: '/participant/tests', label: 'Tests', icon: <FactCheckIcon /> },
 ]
 
-export function AppShell() {
+export function AppShell({ children }: { children: ReactNode }) {
   const { session, logout, secondsUntilExpiry } = useAuth()
+  const pathname = usePathname()
   const links = session?.role === 'admin' ? adminLinks : participantLinks
   const minutesLeft = Math.max(0, Math.ceil(secondsUntilExpiry / 60))
 
@@ -51,8 +56,8 @@ export function AppShell() {
             >
               <MenuBookIcon color="primary" aria-hidden="true" />
               <Typography
-                component={NavLink}
-                to={session?.role === 'admin' ? '/admin' : '/participant/tests'}
+                component={Link}
+                href={session?.role === 'admin' ? '/admin' : '/participant/tests'}
                 sx={{
                   color: 'text.primary',
                   fontWeight: 850,
@@ -78,18 +83,25 @@ export function AppShell() {
               {links.map((link) => (
                 <Box component="li" key={link.to}>
                   <Button
-                    component={NavLink}
-                    to={link.to}
+                    component={Link}
+                    href={link.to}
                     startIcon={link.icon}
                     aria-label={link.label}
                     sx={{
                       color: 'text.secondary',
                       minWidth: 'max-content',
-                      '&.active': {
+                      ...(pathname === link.to
+                        ? {
+                            bgcolor: 'primary.main',
+                            color: 'primary.contrastText',
+                          }
+                        : {}),
+                      '&[aria-current="page"]': {
                         bgcolor: 'primary.main',
                         color: 'primary.contrastText',
                       },
                     }}
+                    aria-current={pathname === link.to ? 'page' : undefined}
                   >
                     {link.label}
                   </Button>
@@ -122,7 +134,7 @@ export function AppShell() {
         </Container>
       </AppBar>
       <Container component="main" maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>
-        <Outlet />
+        {children}
       </Container>
     </Box>
   )

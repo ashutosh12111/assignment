@@ -1,5 +1,6 @@
 flowchart LR
-  User["Admin / Participant"] --> Router["React Router protected routes"]
+  User["Admin / Participant"] --> Router["Next.js App Router"]
+  Router --> Metadata["Route metadata, sitemap, robots"]
   Router --> Auth["Mock auth provider with token TTL"]
   Router --> Admin["Admin workspace"]
   Router --> Participant["Participant workspace"]
